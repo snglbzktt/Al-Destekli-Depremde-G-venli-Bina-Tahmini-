@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Depremde Güvenli Bina Tahmin Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow-lg border-0">
+                    <div class="card-header bg-danger text-white text-center p-3">
+                        <h4 class="mb-0">Al Destekli Depremde Güvenli Bina Tahmini</h4>
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="depremForm">
+                            <div class="mb-3"><label class="form-label">Bina Yaşı</label><input type="number" id="bina_yasi" class="form-control" required min="0"></div>
+                            <div class="mb-3"><label class="form-label">Kat Sayısı</label><input type="number" id="kat_sayisi" class="form-control" required min="1"></div>
+                            <div class="mb-3">
+                                <label class="form-label">Zemin Tipi</label>
+                                <select id="zemin_tipi" class="form-select">
+                                    <option value="1">Sağlam / Kaya Zemin (1)</option>
+                                    <option value="0">Zayıf / Alüvyon Zemin (0)</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Beton Kalitesi</label>
+                                <select id="beton_kalitesi" class="form-select">
+                                    <option value="1">Standartlara Uygun / İyi (1)</option>
+                                    <option value="0">Düşük Kalite / Yetersiz (0)</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-danger w-100 p-2">Binayı Analiz Et</button>
+                        </form>
+                        <div id="sonucKutusu" class="mt-4 text-center alert alert-secondary p-3 d-none" style="font-size:1.2rem; font-weight:bold;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        document.getElementById('depremForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const veri = {
+                bina_yasi: document.getElementById('bina_yasi').value,
+                kat_sayisi: document.getElementById('kat_sayisi').value,
+                zemin_tipi: document.getElementById('zemin_tipi').value,
+                beton_kalitesi: document.getElementById('beton_kalitesi').value
+            };
+            const res = await fetch('/tahmin', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(veri)
+            });
+            const data = await res.json();
+            const box = document.getElementById('sonucKutusu');
+            box.classList.remove('d-none');
+            box.innerText = "Bina Durumu: " + data.sonuc;
+            if(data.sonuc === "GÜVENLİ") {
+                box.className = "mt-4 text-center alert alert-success p-3";
+            } else {
+                box.className = "mt-4 text-center alert alert-danger p-3";
+            }
+        });
+    </script>
+</body>
+</html>
